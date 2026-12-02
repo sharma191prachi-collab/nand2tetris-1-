@@ -1,6 +1,4 @@
-// File name: projects/5/CPU.hdl
-// Student: Prachi | Roll no: 2501730084 | K = 84
-/**
+
  * Hack CPU. Bit 15 = 0 -> A-instruction, bit 15 = 1 -> C-instruction.
  * C-instruction: 111a cccc ccdd djjj
  */
