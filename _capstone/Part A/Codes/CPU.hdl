@@ -1,0 +1,49 @@
+// File name: projects/5/CPU.hdl
+// Student: Prachi | Roll no: 2501730084 | K = 84
+/**
+ * Hack CPU. Bit 15 = 0 -> A-instruction, bit 15 = 1 -> C-instruction.
+ * C-instruction: 111a cccc ccdd djjj
+ */
+CHIP CPU {
+    IN  inM[16], instruction[16], reset;
+    OUT outM[16], writeM, addressM[15], pc[15];
+
+    PARTS:
+    // ---- decode ----
+    Not(in=instruction[15], out=isA);
+    Not(in=isA, out=isC);
+
+    // ---- A register: takes the instruction (A-instr) or the ALU result (C-instr) ----
+    Mux16(a=instruction, b=aluOut, sel=isC, out=aIn);
+    And(a=isC, b=instruction[5], out=destA);
+    Or(a=isA, b=destA, out=loadA);
+    ARegister(in=aIn, load=loadA, out=aOut, out[0..14]=addressM);
+
+    // ---- D register ----
+    And(a=isC, b=instruction[4], out=loadD);
+    DRegister(in=aluOut, load=loadD, out=dOut);
+
+    // ---- ALU: second input is A or M (the 'a' bit) ----
+    Mux16(a=aOut, b=inM, sel=instruction[12], out=yIn);
+    ALU(x=dOut, y=yIn,
+        zx=instruction[11], nx=instruction[10],
+        zy=instruction[9],  ny=instruction[8],
+        f=instruction[7],   no=instruction[6],
+        out=aluOut, out=outM, zr=zr, ng=ng);
+
+    // ---- memory write ----
+    And(a=isC, b=instruction[3], out=writeM);
+
+    // ---- jump logic: j1 = out<0, j2 = out=0, j3 = out>0 ----
+    Or(a=zr, b=ng, out=zeroOrNeg);
+    Not(in=zeroOrNeg, out=pos);
+    And(a=instruction[2], b=ng,  out=jLT);
+    And(a=instruction[1], b=zr,  out=jEQ);
+    And(a=instruction[0], b=pos, out=jGT);
+    Or(a=jLT, b=jEQ, out=jLE);
+    Or(a=jLE, b=jGT, out=jumpCond);
+    And(a=isC, b=jumpCond, out=doJump);
+
+    // ---- program counter ----
+    PC(in=aOut, load=doJump, inc=true, reset=reset, out[0..14]=pc);
+}
