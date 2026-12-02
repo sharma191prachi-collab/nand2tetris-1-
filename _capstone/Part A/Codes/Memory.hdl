@@ -1,6 +1,4 @@
-// File name: projects/5/Memory.hdl
-// Student: Prachi | Roll no: 2501730084 | K = 84
-/**
+
  * 0-16383 RAM16K | 16384-24575 Screen | 24576 Keyboard | above: reads 0
  * address[14]=0 -> RAM; address[14]=1, address[13]=0 -> Screen; both 1 -> Keyboard
  */
